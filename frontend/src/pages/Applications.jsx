@@ -6,12 +6,17 @@ import ApplicationFormModal from '../components/applications/ApplicationFormModa
 import ApplicationSummary from '../components/applications/ApplicationSummary';
 import ApplicationTable from '../components/applications/ApplicationTable';
 import DeleteApplicationModal from '../components/applications/DeleteApplicationModal';
-import { mockApplications } from '../data/dashboardData';
+import { useApplications } from '../context/ApplicationsContext';
 
 export default function Applications() {
   const navigate = useNavigate();
+  const {
+    applications,
+    addApplication,
+    updateApplication,
+    deleteApplication,
+  } = useApplications();
 
-  const [applications, setApplications] = useState(() => [...mockApplications]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All Statuses');
   const [sortOrder, setSortOrder] = useState('newest');
@@ -60,27 +65,16 @@ export default function Applications() {
 
   const handleSaveApplication = (formData) => {
     if (editingApplication) {
-      setApplications((prev) =>
-        prev.map((app) =>
-          app.id === editingApplication.id ? { ...app, ...formData } : app
-        )
-      );
+      updateApplication(editingApplication.id, formData);
     } else {
-      const newApp = {
-        ...formData,
-        id:
-          typeof crypto !== 'undefined' && crypto.randomUUID
-            ? `app-${crypto.randomUUID()}`
-            : `app-${Date.now()}`,
-      };
-      setApplications((prev) => [newApp, ...prev]);
+      addApplication(formData);
     }
     setIsFormOpen(false);
     setEditingApplication(null);
   };
 
   const handleConfirmDelete = (id) => {
-    setApplications((prev) => prev.filter((app) => app.id !== id));
+    deleteApplication(id);
     setDeletingApplication(null);
   };
 

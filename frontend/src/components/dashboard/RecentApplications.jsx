@@ -69,7 +69,7 @@ export default function RecentApplications({ applications = [] }) {
                   key={app.id}
                   className="transition-colors hover:bg-slate-50"
                 >
-                  <td className="py-3 pr-4 font-medium text-slate-900">
+                  <td className="max-w-[160px] truncate py-3 pr-4 font-medium text-slate-900">
                     <Link
                       to={`/applications/${app.id}`}
                       className="hover:text-[#2563EB] hover:underline"
@@ -77,7 +77,7 @@ export default function RecentApplications({ applications = [] }) {
                       {app.companyName}
                     </Link>
                   </td>
-                  <td className="py-3 pr-4 text-slate-600">
+                  <td className="max-w-[200px] truncate py-3 pr-4 text-slate-600">
                     <Link
                       to={`/applications/${app.id}`}
                       className="hover:text-[#2563EB] hover:underline"

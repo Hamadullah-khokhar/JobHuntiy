@@ -1,36 +1,55 @@
 import { Award, Bell, Briefcase, CalendarClock } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo } from 'react';
 import PendingFollowUps from '../components/dashboard/PendingFollowUps';
 import RecentApplications from '../components/dashboard/RecentApplications';
 import StatCard from '../components/dashboard/StatCard';
 import UpcomingInterviews from '../components/dashboard/UpcomingInterviews';
 import WeeklyGoal from '../components/dashboard/WeeklyGoal';
-import {
-  mockApplications,
-  mockFollowUps,
-  mockInterviews,
-  mockWeeklyGoal,
-} from '../data/dashboardData';
+import { useApplications } from '../context/ApplicationsContext';
+import { mockWeeklyGoal } from '../data/dashboardData';
 
 export default function Dashboard() {
-  const [followUps, setFollowUps] = useState(mockFollowUps);
+  const { applications, interviews, followUps, toggleFollowUp } =
+    useApplications();
 
-  const handleToggleFollowUp = (id) => {
-    setFollowUps((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, isCompleted: !item.isCompleted } : item
-      )
-    );
-  };
+  const applicationMap = useMemo(
+    () => new Map(applications.map((app) => [app.id, app])),
+    [applications]
+  );
+
+  const upcomingInterviews = useMemo(() => {
+    const now = new Date();
+    return interviews
+      .filter((item) => new Date(item.scheduledAt) >= now)
+      .map((item) => {
+        const app = applicationMap.get(item.applicationId);
+        return {
+          ...item,
+          companyName: app?.companyName || item.companyName || 'Unknown Company',
+          jobTitle: app?.jobTitle || item.jobTitle || 'Unknown Role',
+        };
+      });
+  }, [interviews, applicationMap]);
+
+  const enrichedFollowUps = useMemo(() => {
+    return followUps
+      .filter((item) => !item.isCompleted)
+      .map((item) => {
+        const app = applicationMap.get(item.applicationId);
+        return {
+          ...item,
+          companyName: app?.companyName || item.companyName || 'Unknown Company',
+          jobTitle: app?.jobTitle || item.jobTitle || 'Unknown Role',
+        };
+      });
+  }, [followUps, applicationMap]);
 
   // KPI calculations matching PROJECT_REQUIREMENTS.md & UI_UX_DESIGN.md
-  const totalApplications = mockApplications.length;
-  const activeInterviews = mockApplications.filter(
+  const totalApplications = applications.length;
+  const activeInterviews = applications.filter(
     (app) => app.status === 'Interview'
   ).length;
-  const offers = mockApplications.filter(
-    (app) => app.status === 'Offer'
-  ).length;
+  const offers = applications.filter((app) => app.status === 'Offer').length;
   const pendingFollowUps = followUps.filter((item) => !item.isCompleted).length;
 
   return (
@@ -77,17 +96,17 @@ export default function Dashboard() {
 
       {/* Two-column section: Upcoming Interviews & Pending Follow-ups */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <UpcomingInterviews interviews={mockInterviews} />
+        <UpcomingInterviews interviews={upcomingInterviews} />
         <PendingFollowUps
-          followUps={followUps}
-          onToggleComplete={handleToggleFollowUp}
+          followUps={enrichedFollowUps}
+          onToggleComplete={toggleFollowUp}
         />
       </div>
 
       {/* Recent Applications & Weekly Goal */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <RecentApplications applications={mockApplications} />
+          <RecentApplications applications={applications} />
         </div>
         <div>
           <WeeklyGoal

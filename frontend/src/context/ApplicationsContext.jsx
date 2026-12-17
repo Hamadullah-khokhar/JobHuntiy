@@ -1,18 +1,29 @@
 import { createContext, useContext, useState } from 'react';
-import { mockApplications } from '../data/dashboardData';
+import {
+  mockApplications,
+  mockFollowUps,
+  mockInterviews,
+} from '../data/dashboardData';
 
 const ApplicationsContext = createContext(null);
 
+function generateId(prefix) {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  return `${prefix}-${Date.now()}`;
+}
+
 export function ApplicationsProvider({ children }) {
   const [applications, setApplications] = useState(() => [...mockApplications]);
+  const [interviews, setInterviews] = useState(() => [...mockInterviews]);
+  const [followUps, setFollowUps] = useState(() => [...mockFollowUps]);
 
+  // Application CRUD
   const addApplication = (formData) => {
     const newApp = {
       ...formData,
-      id:
-        typeof crypto !== 'undefined' && crypto.randomUUID
-          ? `app-${crypto.randomUUID()}`
-          : `app-${Date.now()}`,
+      id: generateId('app'),
     };
     setApplications((prev) => [newApp, ...prev]);
     return newApp;
@@ -32,6 +43,59 @@ export function ApplicationsProvider({ children }) {
 
   const deleteApplication = (id) => {
     setApplications((prev) => prev.filter((app) => app.id !== id));
+    setInterviews((prev) => prev.filter((item) => item.applicationId !== id));
+    setFollowUps((prev) => prev.filter((item) => item.applicationId !== id));
+  };
+
+  // Interview CRUD
+  const addInterview = (applicationId, data) => {
+    const newInterview = {
+      id: generateId('int'),
+      applicationId,
+      ...data,
+    };
+    setInterviews((prev) => [...prev, newInterview]);
+    return newInterview;
+  };
+
+  const updateInterview = (id, data) => {
+    setInterviews((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...data } : item))
+    );
+  };
+
+  const deleteInterview = (id) => {
+    setInterviews((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  // Follow-up CRUD
+  const addFollowUp = (applicationId, data) => {
+    const newFollowUp = {
+      id: generateId('fu'),
+      applicationId,
+      isCompleted: false,
+      ...data,
+    };
+    setFollowUps((prev) => [...prev, newFollowUp]);
+    return newFollowUp;
+  };
+
+  const updateFollowUp = (id, data) => {
+    setFollowUps((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...data } : item))
+    );
+  };
+
+  const toggleFollowUp = (id) => {
+    setFollowUps((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, isCompleted: !item.isCompleted } : item
+      )
+    );
+  };
+
+  const deleteFollowUp = (id) => {
+    setFollowUps((prev) => prev.filter((item) => item.id !== id));
   };
 
   return (
@@ -42,6 +106,15 @@ export function ApplicationsProvider({ children }) {
         updateApplication,
         updateApplicationStatus,
         deleteApplication,
+        interviews,
+        addInterview,
+        updateInterview,
+        deleteInterview,
+        followUps,
+        addFollowUp,
+        updateFollowUp,
+        toggleFollowUp,
+        deleteFollowUp,
       }}
     >
       {children}

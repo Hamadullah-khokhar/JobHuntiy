@@ -65,10 +65,12 @@ export default function ApplicationTable({
                 key={app.id}
                 className="transition-colors hover:bg-slate-50/80"
               >
-                <td className="px-5 py-3.5 font-semibold text-slate-900">
+                <td className="max-w-[180px] truncate px-5 py-3.5 font-semibold text-slate-900">
                   {app.companyName}
                 </td>
-                <td className="px-5 py-3.5 text-slate-700">{app.jobTitle}</td>
+                <td className="max-w-[220px] truncate px-5 py-3.5 text-slate-700">
+                  {app.jobTitle}
+                </td>
                 <td className="px-5 py-3.5">
                   <ApplicationStatusBadge status={app.status} />
                 </td>
